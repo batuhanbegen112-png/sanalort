@@ -76,4 +76,12 @@
     <string name="state_on">AÇIK</string>
     <string name="state_off">KAPALI</string>
     <string name="env_ready">Hazır</string>
+    <string name="logs_category">Logs / Error report</string>
+    <string name="export_logs">Save logs (zip)</string>
+    <string name="export_logs_summary">Saves crash reports and logs into one zip in Downloads, ready to share</string>
+    <string name="clear_logs">Clear logs</string>
+    <string name="logs_saving">Preparing logs…</string>
+    <string name="logs_saved">Saved: %1$s</string>
+    <string name="logs_failed">Could not save logs: %1$s</string>
+    <string name="logs_cleared">Logs cleared</string>
 </resources>

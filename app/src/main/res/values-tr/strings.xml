@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logs_category">Loglar / Hata raporu</string>
+    <string name="export_logs">Logları kaydet (zip)</string>
+    <string name="export_logs_summary">Çökme kayıtlarını ve logları tek zip olarak İndirilenler klasörüne kaydeder, paylaşmaya hazır</string>
+    <string name="clear_logs">Logları temizle</string>
+    <string name="logs_saving">Loglar hazırlanıyor…</string>
+    <string name="logs_saved">Kaydedildi: %1$s</string>
+    <string name="logs_failed">Loglar kaydedilemedi: %1$s</string>
+    <string name="logs_cleared">Loglar temizlendi</string>
+</resources>

@@ -33,4 +33,17 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/logs_category">
+
+        <Preference
+                android:key="export_logs"
+                android:title="@string/export_logs"
+                android:summary="@string/export_logs_summary" />
+
+        <Preference
+                android:key="clear_logs"
+                android:title="@string/clear_logs" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

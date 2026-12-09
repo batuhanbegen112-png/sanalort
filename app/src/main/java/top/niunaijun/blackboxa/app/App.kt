@@ -65,6 +65,14 @@ class App : Application() {
     override fun onCreate() {
         try {
             super.onCreate()
+            try {
+                top.niunaijun.blackbox.utils.DiagLog.installFinalHandler()
+                if (BlackBoxCore.get().isMainProcess) {
+                    top.niunaijun.blackbox.utils.DiagLog.startSession(mContext)
+                }
+            } catch (e: Throwable) {
+                Log.e("App", "DiagLog init failed: ${e.message}")
+            }
             AppManager.doOnCreate(mContext)
         } catch (e: Exception) {
             Log.e("App", "Error in onCreate: ${e.message}")

@@ -83,6 +83,7 @@ public class BlackBoxCore extends ClientConfiguration {
     
     
     static {
+        try { top.niunaijun.blackbox.utils.DiagLog.captureOriginal(); } catch (Throwable ignored) {}
         try {
             
             SimpleCrashFix.installSimpleFix();
@@ -105,6 +106,7 @@ public class BlackBoxCore extends ClientConfiguration {
         } catch (Exception e) {
             Slog.w(TAG, "Failed to install simple crash fix or stack trace filter at class loading: " + e.getMessage());
         }
+        try { top.niunaijun.blackbox.utils.DiagLog.installFinalHandler(); } catch (Throwable ignored) {}
     }
     private ProcessType mProcessType;
     private final Map<String, IBinder> mServices = new HashMap<>();

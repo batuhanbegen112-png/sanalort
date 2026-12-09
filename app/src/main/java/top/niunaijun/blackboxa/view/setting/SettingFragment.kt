@@ -1,6 +1,8 @@
 package top.niunaijun.blackboxa.view.setting
 
+import android.content.Intent
 import android.os.Bundle
+import top.niunaijun.blackbox.utils.DiagLog
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import top.niunaijun.blackbox.BlackBoxCore
@@ -15,6 +17,7 @@ class SettingFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.setting, rootKey)
 
         initGms()
+        initLogs()
 
         invalidHideState {
             val rootHidePreference: Preference = (findPreference("root_hide")!!)
@@ -44,6 +47,43 @@ class SettingFragment : PreferenceFragmentCompat() {
             disableFlagSecurePreference
         }
 
+    }
+
+    private fun initLogs() {
+        findPreference<Preference>("export_logs")?.setOnPreferenceClickListener {
+            val ctx = requireContext().applicationContext
+            val act = requireActivity()
+            toast(R.string.logs_saving)
+            Thread {
+                try {
+                    val zip = DiagLog.exportZip(ctx)
+                    val res = DiagLog.saveToDownloads(ctx, zip)
+                    zip.delete()
+                    act.runOnUiThread {
+                        toast(getString(R.string.logs_saved, res.where))
+                        if (res.uri != null) {
+                            try {
+                                val send = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/zip"
+                                    putExtra(Intent.EXTRA_STREAM, res.uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                act.startActivity(Intent.createChooser(send, null))
+                            } catch (e: Throwable) {
+                            }
+                        }
+                    }
+                } catch (t: Throwable) {
+                    act.runOnUiThread { toast(getString(R.string.logs_failed, t.message ?: t.javaClass.simpleName)) }
+                }
+            }.start()
+            true
+        }
+        findPreference<Preference>("clear_logs")?.setOnPreferenceClickListener {
+            DiagLog.clear(requireContext().applicationContext)
+            toast(R.string.logs_cleared)
+            true
+        }
     }
 
     private fun initGms() {
