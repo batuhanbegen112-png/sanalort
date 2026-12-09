@@ -5,9 +5,12 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -15,25 +18,32 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
-      - uses: android-actions/setup-android@v3
-
-      - name: SDK/NDK bilesenleri
+      - name: Android SDK/NDK bilesenleri
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;29.0.13846066"
+          summarize() { (grep -E -B2 -A8 "What went wrong|error:|^e: |FAILED|Exception" "$1" | head -c 3000; echo; echo "----- SON -----"; tail -c 1200 "$1") | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
+          export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sudo chown -R "$USER" "$ANDROID_HOME" || true
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0" "ndk;29.0.13846066" > sdk.log 2>&1 || { echo "::error title=SDK kurulumu::$(summarize sdk.log)"; exit 1; }
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Derle (debug)
         run: |
+          summarize() { (grep -E -B2 -A8 "What went wrong|error:|^e: |FAILED|Exception" "$1" | head -c 3000; echo; echo "----- SON -----"; tail -c 1200 "$1") | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
           chmod +x ./gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug > build.log 2>&1 || { echo "::error title=Gradle derleme::$(summarize build.log)"; exit 1; }
 
       - name: APK listesi
-        run: find app/build/outputs -name '*.apk' -print
+        run: find app/build/outputs -name '*.apk' -print -exec ls -la {} \;
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SanalOrt-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+      - name: Release olarak yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk \
+            --title "SanalOrt APK #${{ github.run_number }}" \
+            --notes "Debug imzali APK. Otomatik derleme."
