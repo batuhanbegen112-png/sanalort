@@ -29,6 +29,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // debuggable=true ART'da CheckJNI'yi acar; klon uygulamalarin native kodu (ornek: libmtprotect.so)
+            // sanal ortamda JNI kontrolune takilip SIGABRT ile cokuyor. Debug imzasini koruyup kapatiyoruz.
+            debuggable false
+        }
         release {
             signingConfig signingConfigs.debug
             minifyEnabled true
