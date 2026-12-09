@@ -1,0 +1,14 @@
+SanalOrt
+Bu proje, Apache License 2.0 ile lisanslanmis "NewBlackbox" (ALEX5402/NewBlackbox,
+orijinali BlackBox / VirtualApp mimarisi) sanallastirma cekirdegini kullanir.
+Orijinal lisans metni LICENSE dosyasinda aynen korunmustur.
+
+Degisiklikler (Apache-2.0 madde 4b):
+- app modulu: applicationId, ad, koyu tema, Turkce arayuz, ana ekran root paneli, menu sadelestirme.
+- Bcore: core/VirtualRoot.java eklendi; core/IOCore.java ve core/env/AppSystemEnv.java
+  merkezi sanal root durumunu kullanacak sekilde degistirildi.
+- Orijinal telif/atif bildirimleri ilgili kaynak dosyalarinda korunmustur.
+Cekirdek icindeki ucuncu parti bilesenler (Dobby, xDL, BlackReflection, FreeReflection vb.)
+kendi lisanslarina tabidir.
+- Guvenlik: cekirdekteki uzak log yukleme (LogSender -> ucuncu taraf sunucu/Telegram) kaldirildi; cokme loglari cihazdan disari gonderilmez.
+- Guvenlik: closecode/Entry (inject.so enjeksiyonu) bos birakildi;
